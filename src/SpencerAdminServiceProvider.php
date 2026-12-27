@@ -23,5 +23,9 @@ class SpencerAdminServiceProvider extends PackageServiceProvider
     public function packageBooted(): void
     {
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        $this->publishes([
+            __DIR__.'/../resources/css/theme.css' => resource_path('css/filament/admin/theme.css'),
+        ], 'spencer-admin-theme');
     }
 }

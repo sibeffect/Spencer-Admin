@@ -62,6 +62,28 @@ The user model defaults to `App\Models\User`, or to `AUTH_MODEL` when it is set.
 php artisan vendor:publish --tag="spencer-admin-config"
 ```
 
+## Customizing the appearance
+
+Everything is done from your application, and applies to the login page as well.
+
+Publish the configuration to change `brand_name`, `brand_logo` and `primary_color`:
+
+```bash
+php artisan vendor:publish --tag="spencer-admin-config"
+```
+
+For custom CSS, publish the theme:
+
+```bash
+php artisan vendor:publish --tag="spencer-admin-theme"
+```
+
+1. Add `resources/css/filament/admin/theme.css` to the `input` array of the Laravel plugin in `vite.config.js`. Tailwind CSS 4 is required.
+2. Set `'theme' => 'resources/css/filament/admin/theme.css'` in `config/spencer-admin.php`.
+3. Run `npm run build`, or `npm run dev` while working on the styles.
+
+## Password reset emails
+
 Password reset emails are queued: configure a mailer and run a queue worker.
 
 ## Extending the panel

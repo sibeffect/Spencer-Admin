@@ -20,11 +20,12 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        $panel
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('Spencer Admin')
+            ->brandName(config('spencer-admin.brand_name'))
+            ->brandLogo(fn (): ?string => filled($logo = config('spencer-admin.brand_logo')) ? asset($logo) : null)
             ->login()
             ->passwordReset()
             ->profile()
@@ -48,5 +49,15 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+
+        if (filled($color = config('spencer-admin.primary_color'))) {
+            $panel->colors(['primary' => $color]);
+        }
+
+        if (filled($theme = config('spencer-admin.theme'))) {
+            $panel->viteTheme($theme);
+        }
+
+        return $panel;
     }
 }
