@@ -1,37 +1,35 @@
 <?php
 
-namespace VendorName\Skeleton\Tests;
+namespace Sibeffect\SpencerAdmin\Tests;
 
-use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase as Orchestra;
-use VendorName\Skeleton\SkeletonServiceProvider;
+use Sibeffect\SpencerAdmin\SpencerAdminServiceProvider;
+use Sibeffect\SpencerAdmin\Tests\Fixtures\User;
 
+#[WithMigration]
 class TestCase extends Orchestra
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
+    use RefreshDatabase;
 
-        Factory::guessFactoryNamesUsing(
-            fn (string $modelName) => 'VendorName\\Skeleton\\Database\\Factories\\'.class_basename($modelName).'Factory'
-        );
-    }
+    /** Loads Filament and Livewire the way an application does. */
+    protected $enablesPackageDiscoveries = true;
 
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
         return [
-            SkeletonServiceProvider::class,
+            SpencerAdminServiceProvider::class,
         ];
     }
 
-    public function getEnvironmentSetUp($app)
+    protected function defineEnvironment($app): void
     {
-        config()->set('database.default', 'testing');
-
-        /*
-         foreach (\Illuminate\Support\Facades\File::allFiles(__DIR__ . '/../database/migrations') as $migration) {
-            (include $migration->getRealPath())->up();
-         }
-         */
+        $app['config']->set([
+            'app.key' => 'base64:'.base64_encode(str_repeat('a', 32)),
+            'database.default' => 'testing',
+            'auth.providers.users.model' => User::class,
+            'spencer-admin.user_model' => User::class,
+        ]);
     }
 }
