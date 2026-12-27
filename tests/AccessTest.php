@@ -1,10 +1,7 @@
 <?php
 
-use Filament\Auth\Notifications\ResetPassword;
 use Filament\Auth\Pages\Login;
-use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
 use Filament\Facades\Filament;
-use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Sibeffect\SpencerAdmin\Database\Seeders\AdminSeeder;
 use Sibeffect\SpencerAdmin\Tests\Fixtures\User;
@@ -21,9 +18,12 @@ it('registers the panel', function () {
         ->and($panel->getBrandName())->toBe('Spencer Admin');
 });
 
-it('shows the public authentication pages', function (string $path) {
-    get($path)->assertOk();
-})->with(['/admin/login', '/admin/password-reset/request']);
+it('shows the login page without a password reset link', function () {
+    get('/admin/login')->assertOk()->assertDontSee('password-reset');
+    get('/admin/password-reset/request')->assertNotFound();
+
+    expect(Filament::getPanel('admin')->hasPasswordReset())->toBeFalse();
+});
 
 it('redirects guests to the login page', function (string $path) {
     get($path)->assertRedirect('/admin/login');
@@ -95,19 +95,4 @@ it('logs out', function () {
     post('/admin/logout')->assertRedirect('/admin/login');
 
     $this->assertGuest();
-});
-
-it('sends password reset links to administrators only', function () {
-    Notification::fake();
-    $admin = createAdmin();
-    $user = createUser();
-
-    foreach ([$admin, $user] as $account) {
-        Livewire::test(RequestPasswordReset::class)
-            ->fillForm(['email' => $account->email])
-            ->call('request');
-    }
-
-    Notification::assertSentTo($admin, ResetPassword::class);
-    Notification::assertNotSentTo($user, ResetPassword::class);
 });

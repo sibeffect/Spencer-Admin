@@ -1,6 +1,6 @@
 # Spencer Admin
 
-A ready-to-use administration panel for Laravel 13, built with Filament 5: login, password reset, profile, user management and a dashboard, available at `/admin`.
+A ready-to-use administration panel for Laravel 13, built with Filament 5: login, profile, user management and a dashboard, available at `/admin`.
 
 ## Requirements
 
@@ -81,10 +81,6 @@ php artisan vendor:publish --tag="spencer-admin-theme"
 1. Add `resources/css/filament/admin/theme.css` to the `input` array of the Laravel plugin in `vite.config.js`. Tailwind CSS 4 is required.
 2. Set `'theme' => 'resources/css/filament/admin/theme.css'` in `config/spencer-admin.php`.
 3. Run `npm run build`, or `npm run dev` while working on the styles.
-
-## Password reset emails
-
-Password reset emails are queued: configure a mailer and run a queue worker.
 
 ## Extending the panel
 

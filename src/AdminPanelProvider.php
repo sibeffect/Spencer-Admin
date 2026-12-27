@@ -27,7 +27,6 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(config('spencer-admin.brand_name'))
             ->brandLogo(fn (): ?string => filled($logo = config('spencer-admin.brand_logo')) ? asset($logo) : null)
             ->login()
-            ->passwordReset()
             ->profile()
             ->discoverResources(in: __DIR__.'/Resources', for: __NAMESPACE__.'\\Resources')
             ->discoverPages(in: __DIR__.'/Pages', for: __NAMESPACE__.'\\Pages')
