@@ -1,6 +1,6 @@
 # Spencer Admin
 
-A ready-to-use administration panel for Laravel 13, built with Filament 5: login, profile, user management and a dashboard, available at `/admin`.
+A ready-to-use administration panel for Laravel 13, built with Filament 5: login, profile, user management, company settings and a dashboard, available at `/admin`.
 
 ## Requirements
 
@@ -13,8 +13,12 @@ A ready-to-use administration panel for Laravel 13, built with Filament 5: login
 ```bash
 composer require sibeffect/spencer-admin
 php artisan filament:assets
+php artisan vendor:publish --tag="spencer-core-migrations"
 php artisan migrate
+php artisan storage:link
 ```
+
+The storage link is needed to display the company logo.
 
 The migration adds two columns to the `users` table: `is_admin` (default `false`) and `is_active` (default `true`).
 
@@ -61,6 +65,20 @@ The user model defaults to `App\Models\User`, or to `AUTH_MODEL` when it is set.
 ```bash
 php artisan vendor:publish --tag="spencer-admin-config"
 ```
+
+## Company settings
+
+The page at `/admin/company-settings` edits the settings stored by Spencer Core. Read them with its facade:
+
+```php
+use Sibeffect\SpencerCore\Facades\CompanySettings;
+
+CompanySettings::getName();
+CompanySettings::get('city');
+Storage::disk('public')->url(CompanySettings::getLogo());
+```
+
+`config('company')` only provides the initial values of the form while nothing has been saved yet.
 
 ## Customizing the appearance
 
