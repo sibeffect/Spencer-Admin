@@ -1,0 +1,17 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * Custom styles of the admin panel. Useful classes:
+ *
+ *   .fi-body             every page
+ *   .fi-simple-layout    login and profile pages
+ *   .fi-simple-main      card displayed on those pages
+ *   .fi-sidebar          navigation
+ *   .fi-topbar           top bar
+ *   .fi-logo             brand name or logo
+ *
+ * Prefix a selector with .dark to target dark mode only.
+ */

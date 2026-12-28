@@ -1,103 +1,116 @@
-# :package_description
+# Spencer Admin
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/:vendor_slug/:package_slug.svg?style=flat-square)](https://packagist.org/packages/:vendor_slug/:package_slug)
-[![GitHub Tests Action Status](https://github.com/spatie/package-skeleton-laravel/actions/workflows/run-tests.yml/badge.svg)](https://github.com/:vendor_slug/:package_slug/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://github.com/spatie/package-skeleton-laravel/actions/workflows/fix-php-code-style-issues.yml/badge.svg)](https://github.com/:vendor_slug/:package_slug/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/:vendor_slug/:package_slug.svg?style=flat-square)](https://packagist.org/packages/:vendor_slug/:package_slug)
-<!--delete-->
----
-This repo can be used to scaffold a Laravel package. Follow these steps to get started:
+A ready-to-use administration panel for Laravel 13, built with Filament 5: login, profile, user management, company settings and a dashboard, available at `/admin`.
 
-1. Press the "Use this template" button at the top of this repo to create a new repo with the contents of this skeleton.
-2. Run "php ./configure.php" to run a script that will replace all placeholders throughout all the files.
+## Requirements
 
-   To run it unattended — from a script, or by handing it to a coding agent — pass `--no-interaction`
-   (`-n`) and the answers as options. It never prompts, and exits non-zero with a message naming any
-   option it still needs:
-
-   ```bash
-   php ./configure.php -n --vendor-name="Spatie" --package-name="laravel-ray"
-   ```
-
-   Run "php ./configure.php --help" for the full list of options.
-3. Have fun creating your package.
-4. If you need help creating a package, consider picking up our <a href="https://laravelpackage.training">Laravel Package Training</a> video course.
----
-<!--/delete-->
-This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
-
-## Support us
-
-[<img src="https://spatie.be/github-ad-image/:package_name.jpg" width="419px" />](https://spatie.be/github-ad-click/:package_name)
-
-We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
-
-We highly appreciate you sending us a postcard from your hometown, mentioning which of our package(s) you are using. You'll find our address on [our contact page](https://spatie.be/about-us). We publish all received postcards on [our virtual postcard wall](https://spatie.be/open-source/postcards).
+- PHP 8.5
+- Laravel 13
+- `sibeffect/spencer-core`
 
 ## Installation
 
-You can install the package via composer:
-
 ```bash
-composer require :vendor_slug/:package_slug
-```
-
-You can publish and run the migrations with:
-
-```bash
-php artisan vendor:publish --tag=":package_slug-migrations"
+composer require sibeffect/spencer-admin
+php artisan filament:assets
+php artisan vendor:publish --tag="spencer-core-migrations"
 php artisan migrate
+php artisan storage:link
 ```
 
-You can publish the config file with:
+The storage link is needed to display the company logo.
 
-```bash
-php artisan vendor:publish --tag=":package_slug-config"
-```
+The migration adds two columns to the `users` table: `is_admin` (default `false`) and `is_active` (default `true`).
 
-This is the contents of the published config file:
+Then add the contract and the trait to your `User` model:
 
 ```php
-return [
-];
+use Filament\Models\Contracts\FilamentUser;
+use Sibeffect\SpencerAdmin\Concerns\HasAdminAccess;
+
+class User extends Authenticatable implements FilamentUser
+{
+    use HasAdminAccess;
+}
 ```
 
-Optionally, you can publish the views using
+Only users with both `is_admin` and `is_active` can open the panel. Do not add these columns to the model's fillable attributes.
+
+To refresh Filament's assets on every Composer update, add this to the `post-autoload-dump` scripts of your application:
+
+```json
+"@php artisan filament:upgrade"
+```
+
+## Test administrator
+
+In the `local` and `testing` environments:
 
 ```bash
-php artisan vendor:publish --tag=":package_slug-views"
+php artisan db:seed --class="Sibeffect\SpencerAdmin\Database\Seeders\AdminSeeder"
 ```
 
-## Usage
+This creates `admin@spencer.test` with the password `password`. Running it again resets that account.
+
+In production, grant access to an existing user with `php artisan tinker`:
 
 ```php
-$:variable = new VendorName\Skeleton();
-echo $:variable->echoPhrase('Hello, VendorName!');
+App\Models\User::where('email', 'you@example.com')->sole()->forceFill(['is_admin' => true])->save();
 ```
+
+## Configuration
+
+The user model defaults to `App\Models\User`, or to `AUTH_MODEL` when it is set. To change it:
+
+```bash
+php artisan vendor:publish --tag="spencer-admin-config"
+```
+
+## Company settings
+
+The page at `/admin/company-settings` edits the settings stored by Spencer Core. Read them with its facade:
+
+```php
+use Sibeffect\SpencerCore\Facades\CompanySettings;
+
+CompanySettings::getName();
+CompanySettings::get('city');
+Storage::disk('public')->url(CompanySettings::getLogo());
+```
+
+`config('company')` only provides the initial values of the form while nothing has been saved yet.
+
+## Customizing the appearance
+
+Everything is done from your application, and applies to the login page as well.
+
+Publish the configuration to change `brand_name`, `brand_logo` and `primary_color`:
+
+```bash
+php artisan vendor:publish --tag="spencer-admin-config"
+```
+
+For custom CSS, publish the theme:
+
+```bash
+php artisan vendor:publish --tag="spencer-admin-theme"
+```
+
+1. Add `resources/css/filament/admin/theme.css` to the `input` array of the Laravel plugin in `vite.config.js`. Tailwind CSS 4 is required.
+2. Set `'theme' => 'resources/css/filament/admin/theme.css'` in `config/spencer-admin.php`.
+3. Run `npm run build`, or `npm run dev` while working on the styles.
+
+## Extending the panel
+
+Classes placed in `src/Resources`, `src/Pages` and `src/Widgets` are registered automatically. The dashboard displays every registered widget.
 
 ## Testing
 
 ```bash
 composer test
+composer analyse
 ```
-
-## Changelog
-
-Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
-
-## Contributing
-
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
-
-## Security Vulnerabilities
-
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
-## Credits
-
-- [:author_name](https://github.com/:author_username)
-- [All Contributors](../../contributors)
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+The MIT License (MIT). See [LICENSE.md](LICENSE.md).

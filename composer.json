@@ -49,13 +49,12 @@
     "autoload": {
         "psr-4": {
             "Sibeffect\\SpencerAdmin\\": "src/",
-            "Sibeffect\\SpencerAdmin\\Database\\Factories\\": "database/factories/"
+            "Sibeffect\\SpencerAdmin\\Database\\Seeders\\": "database/seeders/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Sibeffect\\SpencerAdmin\\Tests\\": "tests/",
-            "Workbench\\App\\": "workbench/app/"
+            "Sibeffect\\SpencerAdmin\\Tests\\": "tests/"
         }
     },
     "scripts": {
